@@ -1,0 +1,208 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#172554">
+<title>MA VIE FACILE</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f3f6fc;color:#172033}
+header{background:#172554;color:white;padding:25px 20px;border-radius:0 0 25px 25px}
+header h1{margin:0;font-size:27px}
+header p{color:#dbeafe;margin-bottom:0}
+main{max-width:950px;margin:auto;padding:20px}
+.welcome{margin:12px 0 22px}
+h2{font-size:21px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:13px}
+.card{background:white;padding:18px;border-radius:15px;box-shadow:0 3px 12px #0000000b}
+.tool{cursor:pointer;border:2px solid transparent;text-align:center}
+.tool:active,.tool:hover{border-color:#2563eb}
+.tool .emoji{font-size:30px}
+.tool h3{font-size:15px;margin-bottom:5px}
+.tool p{font-size:12px;color:#64748b}
+.panel{display:none;margin-top:20px}
+.panel.active{display:block}
+input,textarea,select{width:100%;padding:13px;margin:7px 0;border:1px solid #d5dce8;border-radius:9px;font-size:15px}
+textarea{min-height:110px}
+button{border:0;border-radius:9px;padding:12px 17px;background:#2563eb;color:white;font-size:14px;cursor:pointer;margin:5px 3px 5px 0}
+.secondary{background:#e5edff;color:#1e40af}
+.result{font-size:22px;font-weight:bold;margin:15px 0}
+.balance{font-size:27px;font-weight:bold;color:#2563eb}
+.item{padding:12px;border-bottom:1px solid #eee;display:flex;justify-content:space-between;gap:10px}
+footer{text-align:center;padding:25px;color:#64748b;font-size:12px}
+</style>
+</head>
+<body>
+<header>
+<h1>🌍 MA VIE FACILE</h1>
+<p>Tous les outils utiles dans un seul endroit.</p>
+</header>
+
+<main>
+<div class="welcome">
+<h2>Bonjour et bienvenue 👋</h2>
+<p>Que souhaitez-vous faire aujourd'hui ?</p>
+</div>
+
+<div class="grid">
+<div class="card tool" onclick="show('calcul')">
+<div class="emoji">🧮</div><h3>Calculatrice</h3><p>Faire des calculs</p>
+</div>
+<div class="card tool" onclick="show('budget')">
+<div class="emoji">💰</div><h3>Mon argent</h3><p>Gérer son budget</p>
+</div>
+<div class="card tool" onclick="show('notes')">
+<div class="emoji">📝</div><h3>Mes notes</h3><p>Enregistrer ses idées</p>
+</div>
+<div class="card tool" onclick="show('rappels')">
+<div class="emoji">⏰</div><h3>Mes rappels</h3><p>Organiser sa journée</p>
+</div>
+</div>
+
+<section id="calcul" class="panel card">
+<h2>🧮 Calculatrice</h2>
+<input id="expression" placeholder="Exemple : 25*4+10" inputmode="decimal">
+<button onclick="calculate()">Calculer</button>
+<button class="secondary" onclick="document.getElementById('expression').value=''">Effacer</button>
+<div class="result" id="answer">Résultat : 0</div>
+</section>
+
+<section id="budget" class="panel card">
+<h2>💰 Gestion de mon argent</h2>
+<p>Solde actuel</p>
+<div class="balance" id="balance">0 FCFA</div>
+<input id="amount" type="number" min="0" placeholder="Montant en FCFA">
+<select id="type">
+<option value="income">Revenu (+)</option>
+<option value="expense">Dépense (-)</option>
+</select>
+<input id="description" placeholder="Description">
+<button onclick="addTransaction()">Enregistrer</button>
+<h3>Historique</h3>
+<div id="history">Aucune opération.</div>
+</section>
+
+<section id="notes" class="panel card">
+<h2>📝 Mes notes personnelles</h2>
+<textarea id="noteText" placeholder="Écris tes idées ici..."></textarea>
+<button onclick="saveNote()">Enregistrer la note</button>
+<h3>Notes enregistrées</h3>
+<div id="notesList"></div>
+</section>
+
+<section id="rappels" class="panel card">
+<h2>⏰ Mes rappels</h2>
+<input id="reminderText" placeholder="Que dois-tu faire ?">
+<input id="reminderDate" type="datetime-local">
+<button onclick="addReminder()">Ajouter un rappel</button>
+<div id="reminderList"></div>
+</section>
+</main>
+
+<footer>
+MA VIE FACILE © 2026<br>
+Une seule plateforme, mille solutions !
+</footer>
+
+<script>
+function show(id){
+document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+document.getElementById(id).classList.add('active');
+}
+
+function calculate(){
+let value=document.getElementById('expression').value;
+if(!/^[0-9+\-*/().%\s]+$/.test(value)){
+document.getElementById('answer').textContent="Expression invalide";
+return;
+}
+try{
+let result=Function('"use strict";return ('+value+')')();
+document.getElementById('answer').textContent=
+Number.isFinite(result)?"Résultat : "+result:"Calcul impossible";
+}catch(e){
+document.getElementById('answer').textContent="Calcul impossible";
+}
+}
+
+let transactions=JSON.parse(localStorage.getItem('mvf_transactions')||'[]');
+
+function addTransaction(){
+let amount=Number(document.getElementById('amount').value);
+let description=document.getElementById('description').value.trim();
+let type=document.getElementById('type').value;
+if(amount<=0||!Number.isFinite(amount)||!description){
+alert("Entre un montant et une description.");
+return;
+}
+transactions.push({amount,description,type});
+localStorage.setItem('mvf_transactions',JSON.stringify(transactions));
+document.getElementById('amount').value='';
+document.getElementById('description').value='';
+renderTransactions();
+}
+
+function renderTransactions(){
+let balance=transactions.reduce((s,t)=>s+(t.type==='income'?t.amount:-t.amount),0);
+document.getElementById('balance').textContent=balance.toLocaleString('fr-FR')+" FCFA";
+document.getElementById('history').innerHTML=transactions.length?transactions.map((t,i)=>
+`<div class="item"><span>${t.description}<br><small>${t.type==='income'?'Revenu':'Dépense'}</small></span><span>${t.type==='income'?'+':'-'}${t.amount.toLocaleString('fr-FR')} F <button class="secondary" onclick="deleteTransaction(${i})">×</button></span></div>`
+).join(''):"Aucune opération.";
+}
+function deleteTransaction(i){
+transactions.splice(i,1);
+localStorage.setItem('mvf_transactions',JSON.stringify(transactions));
+renderTransactions();
+}
+
+let notes=JSON.parse(localStorage.getItem('mvf_notes')||'[]');
+function saveNote(){
+let value=document.getElementById('noteText').value.trim();
+if(!value)return alert("Écris d'abord une note.");
+notes.push(value);
+localStorage.setItem('mvf_notes',JSON.stringify(notes));
+document.getElementById('noteText').value='';
+renderNotes();
+}
+function renderNotes(){
+document.getElementById('notesList').innerHTML=notes.map((n,i)=>
+`<div class="item"><span>${escapeHTML(n)}</span><button class="secondary" onclick="deleteNote(${i})">Supprimer</button></div>`
+).join('')||"Aucune note enregistrée.";
+}
+function deleteNote(i){
+notes.splice(i,1);
+localStorage.setItem('mvf_notes',JSON.stringify(notes));
+renderNotes();
+}
+function escapeHTML(s){
+return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+let reminders=JSON.parse(localStorage.getItem('mvf_reminders')||'[]');
+function addReminder(){
+let text=document.getElementById('reminderText').value.trim();
+let date=document.getElementById('reminderDate').value;
+if(!text||!date)return alert("Ajoute une tâche et une date.");
+reminders.push({text,date});
+localStorage.setItem('mvf_reminders',JSON.stringify(reminders));
+document.getElementById('reminderText').value='';
+renderReminders();
+}
+function renderReminders(){
+document.getElementById('reminderList').innerHTML=reminders.map((r,i)=>
+`<div class="item"><span>${escapeHTML(r.text)}<br><small>${new Date(r.date).toLocaleString('fr-FR')}</small></span><button class="secondary" onclick="deleteReminder(${i})">Supprimer</button></div>`
+).join('')||"Aucun rappel.";
+}
+function deleteReminder(i){
+reminders.splice(i,1);
+localStorage.setItem('mvf_reminders',JSON.stringify(reminders));
+renderReminders();
+}
+renderTransactions();
+renderNotes();
+renderReminders();
+</script>
+</body>
+</html>
